@@ -1,0 +1,34 @@
+services:
+  mariadb:
+    container_name: go-db
+    build:
+      context: .
+      dockerfile: docker/mariadb/Dockerfile
+    environment:
+      MARIADB_USER: ${DB_USER}
+      MARIADB_PASSWORD: ${DB_PASSWORD}
+      MARIADB_ROOT_PASSWORD: ${DB_ROOT_PASSWORD}
+      MARIADB_DATABASE: ${DB_NAME}
+    ports:
+      - 3306:3306
+    volumes:
+      - mariadb-volume:/var/lib/mysql
+      - ./docker/mariadb/conf.d:/etc/mysql/conf.d
+      - ./docker/mariadb/scripts:/docker-entrypoint-initdb.d
+  phpmyadmin:
+    build:
+      context: .
+      dockerfile: docker/phpmyadmin/Dockerfile
+    depends_on:
+      - mariadb
+    environment:
+      - PMA_ARBITRARY=${PMA_ARBITRARY}
+      - PMA_HOSTS=${PMA_HOSTS}
+      - PMA_USER=${PMA_USER}
+      - PMA_PASSWORD=${PMA_PASSWORD}
+    ports:
+      - 3001:80
+volumes:
+  mariadb-volume:
+
+    
